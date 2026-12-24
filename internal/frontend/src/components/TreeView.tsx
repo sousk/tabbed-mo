@@ -302,7 +302,7 @@ function FileNodeItem({
         aria-current={isFocused ? "page" : undefined}
       >
         <FileIcon uploaded={file.uploaded} />
-        <span className="overflow-hidden text-ellipsis whitespace-nowrap pr-6">
+        <span className="overflow-hidden text-ellipsis whitespace-nowrap pr-10">
           {(showTitle && file.title) || name}
         </span>
       </a>
