@@ -2,7 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Sidebar } from "./Sidebar";
+import { removeFile } from "../hooks/useApi";
 import type { Group, SearchResult } from "../hooks/useApi";
+
+vi.mock("../hooks/useApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../hooks/useApi")>()),
+  removeFile: vi.fn(),
+}));
 
 const groups: Group[] = [
   {
@@ -43,6 +49,7 @@ function hasTextContent(text: string) {
 }
 
 beforeEach(() => {
+  vi.mocked(removeFile).mockClear();
   localStorage.clear();
 });
 
@@ -126,6 +133,51 @@ describe("Sidebar", () => {
 
     await user.click(screen.getByText("GUIDE.md"));
     expect(onFileSelect).toHaveBeenCalledWith("bbb22222", "focused");
+  });
+
+  it.each([
+    { name: "flat list", viewMode: "flat", searchQuery: null },
+    { name: "tree view", viewMode: "tree", searchQuery: null },
+    { name: "search results", viewMode: "flat", searchQuery: "guide" },
+  ] as const)("closes a file in one click from the $name", async ({ viewMode, searchQuery }) => {
+    const user = userEvent.setup();
+    const onFileSelect = vi.fn();
+    render(
+      <Sidebar
+        groups={groups}
+        activeGroup="default"
+        activeFileId={null}
+        onFileSelect={onFileSelect}
+        onFilesReorder={() => {}}
+        viewMode={viewMode}
+        showTitle={false}
+        searchQuery={searchQuery}
+        onSearchQueryChange={() => {}}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Close GUIDE.md" }));
+    expect(removeFile).toHaveBeenCalledExactlyOnceWith("default", "bbb22222");
+    expect(onFileSelect).not.toHaveBeenCalled();
+  });
+
+  it("labels the one-click button as Discard for uploaded files", () => {
+    render(
+      <Sidebar
+        groups={[
+          { name: "default", files: [{ id: "ddd44444", name: "up.md", path: "", uploaded: true }] },
+        ]}
+        activeGroup="default"
+        activeFileId={null}
+        onFileSelect={() => {}}
+        onFilesReorder={() => {}}
+        viewMode="flat"
+        showTitle={false}
+        searchQuery={null}
+        onSearchQueryChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Discard up.md" })).toBeInTheDocument();
   });
 
   it("opens a file in a new pane on Alt+click", async () => {

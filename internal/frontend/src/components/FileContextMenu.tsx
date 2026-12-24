@@ -32,10 +32,12 @@ export function FileContextMenu({
   onRemove,
   menuRef,
 }: FileContextMenuProps) {
+  const removeLabel = file.uploaded ? "Discard" : "Close";
+
   return (
     <>
       <button
-        className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/file:opacity-100 flex items-center justify-center bg-transparent border-none cursor-pointer text-gh-text-secondary hover:text-gh-text rounded p-0.5 transition-opacity duration-150"
+        className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover/file:opacity-100 flex items-center justify-center bg-transparent border-none cursor-pointer text-gh-text-secondary hover:text-gh-text rounded p-0.5 transition-opacity duration-150"
         onClick={(e) => {
           e.stopPropagation();
           onToggle(file.id);
@@ -45,6 +47,20 @@ export function FileContextMenu({
         <svg className="size-4" viewBox="0 0 16 16" fill="currentColor">
           <path d="M8 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
         </svg>
+      </button>
+      <button
+        className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/file:opacity-100 focus-visible:opacity-100 flex items-center justify-center bg-transparent border-none cursor-pointer text-gh-text-secondary hover:text-gh-text rounded p-0.5 transition-opacity duration-150"
+        onClick={() => onRemove(file.id)}
+        aria-label={`${removeLabel} ${file.name}`}
+        title={removeLabel}
+      >
+        {file.uploaded ? (
+          <RemoveIcon uploaded className="size-4" />
+        ) : (
+          <svg className="size-4" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.75.75 0 1 1 1.06 1.06L9.06 8l3.22 3.22a.75.75 0 1 1-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 0 1-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z" />
+          </svg>
+        )}
       </button>
       {isOpen && (
         <div
@@ -124,7 +140,7 @@ export function FileContextMenu({
           <div className="border-t border-gh-border my-1" />
           <button className={MENU_ITEM_CLASS} onClick={() => onRemove(file.id)}>
             <RemoveIcon uploaded={file.uploaded} className="size-4" />
-            {file.uploaded ? "Discard" : "Close"}
+            {removeLabel}
           </button>
         </div>
       )}

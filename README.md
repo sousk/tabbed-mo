@@ -10,6 +10,30 @@
 
 `mo` is a **M**arkdown viewer that **o**pens `.md` files in a browser.
 
+This repository is a fork of [k1LoW/mo](https://github.com/k1LoW/mo), based on v1.6.6. It adds side-by-side viewing of several files and quicker closing from the sidebar. Everything else works as in the original.
+
+## Differences from the original mo
+
+| | Original | This fork |
+|---|---|---|
+| Files shown at once | One | Up to 6, side by side in resizable columns |
+| Closing a file from the sidebar | "More actions" menu, then "Close" | One click on the × shown when hovering over the file (the menu item is still there) |
+
+### Split panes
+
+- **Open a column**: Alt/Option+click a file in the sidebar, or choose "Open in new pane" from its menu. The same file can be open in more than one column.
+- **Choose which column to use**: click anywhere in a column to focus it. A plain click in the sidebar replaces the file in the focused column, and the table of contents follows that column.
+- **Resize columns**: drag the border between two columns.
+- **Scroll together**: turn on "Scroll sync" in the header. Columns are aligned by heading position, so translations of the same document stay in step.
+- **Close a column**: use the "Close pane" button. The file stays in the sidebar.
+- **Share a layout**: the URL records the open files and the focused column.
+
+In a window narrower than 900px only the focused column is shown, with previous / next buttons in the header.
+
+### Closing files
+
+The × removes the file from the sidebar; the file on disk is not touched. For files added by drag-and-drop or stdin, the button is a trash icon ("Discard") because their content exists only in `mo`.
+
 ## Features
 
 - GitHub-flavored Markdown (tables, task lists, footnotes, etc.)
@@ -38,15 +62,19 @@
 
 ## Install
 
-**homebrew tap:**
+This fork is not published as a package, so build it from source. Requires Go and [pnpm](https://pnpm.io/).
 
-```console
-$ brew install k1LoW/tap/mo
+``` console
+$ git clone https://github.com/sousk/tabbed-mo.git
+$ cd tabbed-mo
+$ make generate
+$ CGO_ENABLED=0 go build -trimpath -o mo .
+$ install -m 755 mo ~/.local/bin/mo     # or any directory in your PATH
 ```
 
-**manually:**
+The command name is the same as the original, so if both are installed, the one that comes first in your `PATH` runs.
 
-Download binary from [releases page](https://github.com/k1LoW/mo/releases)
+To install the original instead, see [k1LoW/mo](https://github.com/k1LoW/mo#install).
 
 ## Usage
 
